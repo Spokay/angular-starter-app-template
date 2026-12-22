@@ -343,6 +343,24 @@ build:
 
 **Remember:** Delete the CI configuration you don't need and update the token placeholders!
 
+## Deployment
+
+`Dockerfile` builds the app and serves it with nginx (non-root, port `8080`, SPA fallback,
+`deploy/nginx.conf`). `assets/app-config.json` is never cached and is meant to be replaced
+at deploy time (a Kubernetes ConfigMap mounted over it), so one image serves every environment.
+
+`.github/workflows/release.yml` publishes the image to the private registry
+(`registry.spokayhub.top`) when a version tag is pushed. It needs two repository secrets,
+`REGISTRY_USERNAME` and `REGISTRY_PASSWORD` (`gh secret set REGISTRY_USERNAME`):
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0   # -> registry.spokayhub.top/<repo>:1.0.0 and :1.0
+```
+
+Deployment itself is GitOps: reference that tag from the cluster repository (for the
+spokayhub cluster, `./scripts/new-app.sh spa <name> registry.spokayhub.top/<repo> 1.0.0`).
+The cluster pulls with its own registry credentials (k3s `registries.yaml`).
+
 ## Architecture Decision Records
 
 Create ADRs in `docs/adrs/` using the MADR template. Suggested initial ADRs:
