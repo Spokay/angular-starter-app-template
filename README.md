@@ -349,16 +349,17 @@ build:
 `deploy/nginx.conf`). `assets/app-config.json` is never cached and is meant to be replaced
 at deploy time (a Kubernetes ConfigMap mounted over it), so one image serves every environment.
 
-`.github/workflows/release.yml` publishes the image to GHCR when a version tag is pushed:
+`.github/workflows/release.yml` publishes the image to the private registry
+(`registry.spokayhub.top`) when a version tag is pushed. It needs two repository secrets,
+`REGISTRY_USERNAME` and `REGISTRY_PASSWORD` (`gh secret set REGISTRY_USERNAME`):
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0   # -> ghcr.io/<owner>/<repo>:1.0.0 and :1.0
+git tag v1.0.0 && git push origin v1.0.0   # -> registry.spokayhub.top/<repo>:1.0.0 and :1.0
 ```
 
 Deployment itself is GitOps: reference that tag from the cluster repository (for the
-spokayhub cluster, `./scripts/new-app.sh spa <name> ghcr.io/<owner>/<repo> 1.0.0`).
-The image of a private repository is private: make the package public or give the cluster
-a pull secret.
+spokayhub cluster, `./scripts/new-app.sh spa <name> registry.spokayhub.top/<repo> 1.0.0`).
+The cluster pulls with its own registry credentials (k3s `registries.yaml`).
 
 ## Architecture Decision Records
 
