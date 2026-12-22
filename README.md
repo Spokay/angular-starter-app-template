@@ -343,6 +343,23 @@ build:
 
 **Remember:** Delete the CI configuration you don't need and update the token placeholders!
 
+## Deployment
+
+`Dockerfile` builds the app and serves it with nginx (non-root, port `8080`, SPA fallback,
+`deploy/nginx.conf`). `assets/app-config.json` is never cached and is meant to be replaced
+at deploy time (a Kubernetes ConfigMap mounted over it), so one image serves every environment.
+
+`.github/workflows/release.yml` publishes the image to GHCR when a version tag is pushed:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0   # -> ghcr.io/<owner>/<repo>:1.0.0 and :1.0
+```
+
+Deployment itself is GitOps: reference that tag from the cluster repository (for the
+spokayhub cluster, `./scripts/new-app.sh spa <name> ghcr.io/<owner>/<repo> 1.0.0`).
+The image of a private repository is private: make the package public or give the cluster
+a pull secret.
+
 ## Architecture Decision Records
 
 Create ADRs in `docs/adrs/` using the MADR template. Suggested initial ADRs:
